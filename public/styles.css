@@ -4003,3 +4003,21 @@ body.dj.dj-pro .table-card.next-up{
 body.dj.dj-pro .dj-pro-topbar{
   border:none !important;
 }
+
+/* ONIX — Panel de turnos desplegable */
+body.dj.dj-pro .dj-pro-grid.dj-turns-collapsed {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body.dj.dj-pro #turnsPanel[hidden] { display: none !important; }
+body.dj.dj-pro .dj-turns-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  white-space: nowrap;
+}
+body.dj.dj-pro .dj-turns-arrow {
+  display: inline-block; width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform .18s ease;
+}
+body.dj.dj-pro .dj-turns-toggle[aria-expanded="true"] { color: #ed79ae !important; }
+body.dj.dj-pro .dj-turns-toggle[aria-expanded="true"] .dj-turns-arrow { transform: rotate(225deg); }
+body.dj.dj-pro .dj-turns-toggle:focus-visible { outline: 2px solid #ed79ae; outline-offset: 3px; }

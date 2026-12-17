@@ -46,6 +46,7 @@ async function ensureProjectTables() {
         name TEXT NOT NULL,
         artist TEXT NOT NULL,
         song TEXT NOT NULL,
+        link TEXT,
         queue_position BIGINT,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
@@ -53,7 +54,8 @@ async function ensureProjectTables() {
 
     await pool.query(`
       ALTER TABLE requests
-      ADD COLUMN IF NOT EXISTS queue_position BIGINT;
+      ADD COLUMN IF NOT EXISTS queue_position BIGINT,
+      ADD COLUMN IF NOT EXISTS link TEXT;
     `);
 
     await pool.query(`
@@ -529,6 +531,26 @@ function temporaryPhotoUrl(requestId) {
    SOLICITUDES: CONVERSIÓN Y CONSULTAS
 ========================================================= */
 
+// Solo enlaces directos a videos de YouTube. Se descartan parámetros extra.
+function safeYouTubeLink(value) {
+  if (typeof value !== "string" || value.length > 500) return null;
+  if (!value.startsWith("https://") || /[\s\\]/.test(value)) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    const host = url.hostname;
+    let id = null;
+    if (host === "youtu.be") {
+      id = url.pathname.match(/^\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+    } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
+      if (url.pathname === "/watch") id = url.searchParams.get("v");
+      else id = url.pathname.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id)
+      ? `https://www.youtube.com/watch?v=${id}` : null;
+  } catch { return null; }
+}
+
 function rowToRequest(row) {
   return {
     id: Number(row.id),
@@ -536,6 +558,7 @@ function rowToRequest(row) {
     name: row.name,
     artist: row.artist,
     song: row.song,
+    link: safeYouTubeLink(row.link),
     queuePosition:
       row.queue_position !== null &&
       row.queue_position !== undefined
@@ -555,6 +578,7 @@ async function getRequests() {
       name,
       artist,
       song,
+      link,
       queue_position,
       created_at
     FROM requests
@@ -575,6 +599,7 @@ async function getRequestById(id) {
         name,
         artist,
         song,
+        link,
         queue_position,
         created_at
       FROM requests
@@ -2040,6 +2065,13 @@ app.post(
         req.body.song
       ).trim();
 
+    let link = null;
+    const rawLink = req.body?.link;
+    if (rawLink != null && rawLink !== "") {
+      link = safeYouTubeLink(rawLink);
+      if (!link) return res.status(400).json({ ok: false, error: "Ingresa un enlace HTTPS de un video de YouTube (máximo 500 caracteres)." });
+    }
+
     let temporaryPhoto = null;
 
     try {
@@ -2084,6 +2116,7 @@ app.post(
               name,
               artist,
               song,
+              link,
               queue_position
             )
             VALUES (
@@ -2091,6 +2124,7 @@ app.post(
               $2,
               $3,
               $4,
+              $5,
               COALESCE(
                 (SELECT MAX(queue_position) + 1 FROM requests),
                 1
@@ -2102,6 +2136,7 @@ app.post(
               name,
               artist,
               song,
+              link,
               queue_position,
               created_at;
           `,
@@ -2110,6 +2145,7 @@ app.post(
             name,
             artist,
             song,
+            link,
           ]
         );
 

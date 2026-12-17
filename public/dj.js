@@ -18,6 +18,7 @@ const logoutBtn = document.getElementById("logoutBtn");
 const socket = io();
 
 let currentRequests = [];
+const openSongLinks = new Set();
 let currentPlayback = {
   isPlaying: false,
   requestId: null,
@@ -573,6 +574,45 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+// Solo enlaces directos a videos de YouTube. Se descartan parámetros extra.
+function safeYouTubeLink(value) {
+  if (typeof value !== "string" || value.length > 500) return null;
+  if (!value.startsWith("https://") || /[\s\\]/.test(value)) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    const host = url.hostname;
+    let id = null;
+    if (host === "youtu.be") {
+      id = url.pathname.match(/^\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+    } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
+      if (url.pathname === "/watch") id = url.searchParams.get("v");
+      else id = url.pathname.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id)
+      ? `https://www.youtube.com/watch?v=${id}` : null;
+  } catch { return null; }
+}
+
+function renderSongLink(request) {
+  const raw = String(request.link || request.songLink || request.song_link || request.url || '').trim();
+  if (!raw) return '';
+  const safe = safeYouTubeLink(raw);
+  if (!safe) return '';
+  const id = escapeHtml(request.id);
+  return `<details class="dj-song-link" data-link-id="${id}" ${openSongLinks.has(String(request.id)) ? 'open' : ''}>
+    <summary title="Mostrar enlace de la canción">Enlace de canción</summary>
+    <a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safe)}</a>
+  </details>`;
+}
+
+cards?.addEventListener('toggle', (event) => {
+  const details = event.target;
+  if (!details.matches?.('.dj-song-link') || !cards.contains(details)) return;
+  if (details.open) openSongLinks.add(details.dataset.linkId);
+  else openSongLinks.delete(details.dataset.linkId);
+}, true);
+
 function groupByTable(requests) {
   const grouped = new Map();
 
@@ -972,6 +1012,10 @@ function render(requests) {
     )
   );
 
+  for (const id of openSongLinks) {
+    if (!currentIds.has(id)) openSongLinks.delete(id);
+  }
+
   const newIdSet = new Set();
 
   if (!hasBootstrapped) {
@@ -1321,6 +1365,8 @@ function render(requests) {
                   <b>Artista:</b>
                   ${escapeHtml(request.artist)}
                 </div>
+
+                ${renderSongLink(request)}
 
                 <div class="song-footer">
                   <div class="song-time">
@@ -1798,3 +1844,18 @@ async function loadInitialOrdersStatus() {
 loadInitialRequests();
 loadInitialPlayback();
 loadInitialOrdersStatus();
+
+/* Panel de turnos desplegable: conserva la cola y su orden. */
+(() => {
+  const toggle = document.getElementById("turnsToggle");
+  const panel = document.getElementById("turnsPanel");
+  const grid = document.getElementById("djMainGrid");
+  if (!toggle || !panel || !grid) return;
+  function setTurnsOpen(open) {
+    panel.hidden = !open;
+    grid.classList.toggle("dj-turns-collapsed", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+  setTurnsOpen(false);
+  toggle.addEventListener("click", () => setTurnsOpen(panel.hidden));
+})();

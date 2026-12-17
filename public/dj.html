@@ -10,6 +10,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/styles.css">
+  <style>
+    .dj-song-link { margin: 8px 0 4px; min-width: 0; }
+    .dj-song-link summary { display: flex; align-items: center; gap: 7px; cursor: pointer; color: #e89bdc; font-size: 12px; font-weight: 700; list-style: none; width: fit-content; }
+    .dj-song-link summary::-webkit-details-marker { display: none; }
+    .dj-song-link summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+    .dj-song-link[open] summary::before { transform: rotate(45deg); }
+    .dj-song-link a { display: block; margin-top: 8px; padding: 9px; border: 1px solid rgba(232,155,220,.25); border-radius: 8px; background: rgba(0,0,0,.25); color: #f1b8f1; font-size: 12px; overflow-wrap: anywhere; text-decoration: underline; }
+    .dj-song-link summary:focus-visible, .dj-song-link a:focus-visible { outline: 2px solid #e89bdc; outline-offset: 3px; }
+  </style>
 </head>
 
 <body class="dj dj-pro">
@@ -25,6 +34,10 @@
       <div class="top-actions">
         <span class="badge dj-count-badge" id="countBadge">0 pendientes</span>
 
+        <button class="btn btn-small dj-action dj-turns-toggle" id="turnsToggle" type="button" aria-controls="turnsPanel" aria-expanded="false">
+          Mostrando en pantalla <span class="dj-turns-arrow" aria-hidden="true"></span>
+        </button>
+
         <button class="btn btn-small dj-action" id="refreshBtn" type="button">
           Actualizar
         </button>
@@ -39,7 +52,7 @@
       </div>
     </header>
 
-    <main class="grid dj-pro-grid">
+    <main class="grid dj-pro-grid dj-turns-collapsed" id="djMainGrid">
 
       <section class="requests-area dj-pro-section">
         <div class="section-head">
@@ -53,7 +66,7 @@
         <div class="toast" id="emptyMsg" style="margin-top:12px;"></div>
       </section>
 
-      <aside class="panel dj-fresh-panel">
+      <aside class="panel dj-fresh-panel" id="turnsPanel" hidden>
         <div class="section-head compact">
           <div>
             <div class="section-kicker">MOSTRANDO EN PANTALLA</div>

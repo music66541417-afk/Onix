@@ -1,3 +1,23 @@
+// Solo enlaces directos a videos de YouTube. Se descartan parámetros extra.
+function safeYouTubeLink(value) {
+  if (typeof value !== "string" || value.length > 500) return null;
+  if (!value.startsWith("https://") || /[\s\\]/.test(value)) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    const host = url.hostname;
+    let id = null;
+    if (host === "youtu.be") {
+      id = url.pathname.match(/^\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+    } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
+      if (url.pathname === "/watch") id = url.searchParams.get("v");
+      else id = url.pathname.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id)
+      ? `https://www.youtube.com/watch?v=${id}` : null;
+  } catch { return null; }
+}
+
 // public/user.js
 
 const form = document.getElementById("requestForm");
@@ -7,6 +27,7 @@ const tableInput = document.getElementById("table");
 const nameInput = document.getElementById("name");
 const artistInput = document.getElementById("artist");
 const songInput = document.getElementById("song");
+const linkInput = document.getElementById("link");
 const photoInput = document.getElementById("photo");
 const photoPreviewWrap = document.getElementById("photoPreviewWrap");
 const photoPreview = document.getElementById("photoPreview");
@@ -136,6 +157,11 @@ form.addEventListener("submit", async (e) => {
   const name = nameInput.value.trim();
   const artist = artistInput.value.trim();
   const song = songInput.value.trim();
+  const rawLink = linkInput?.value || "";
+  const link = rawLink.trim() ? safeYouTubeLink(rawLink) : null;
+  if (rawLink.trim() && !link) {
+    return showToast("Ingresa un enlace HTTPS de un video de YouTube (máximo 500 caracteres).");
+  }
 
   if (!/^\d{1,2}$/.test(table)) {
     return showToast("Mesa inválida (solo números).");
@@ -183,6 +209,7 @@ form.addEventListener("submit", async (e) => {
         name,
         artist,
         song,
+        link,
         photo: selectedPhotoDataUrl,
       }),
     });

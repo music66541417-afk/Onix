@@ -2,76 +2,54 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Pedir Canción</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedir canción | ONIX Karaoke</title>
   <link rel="stylesheet" href="/styles.css">
+  <style>
+    body.request-page { margin:0; min-height:100vh; min-height:100dvh; color:#fff; background:linear-gradient(rgba(22,5,12,.82),rgba(15,4,9,.95)),url('/img/fondo.jpg') center/cover fixed; font-family:system-ui,sans-serif; }
+    .request-page * { box-sizing:border-box; }
+    .request-page .request-shell { width:min(100%,440px); margin:0 auto; padding:24px 20px 30px; }
+    .request-page .request-back { color:#ff649b; text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:8px; padding:8px 0; }
+    .request-page .request-brand { text-align:center; padding:6px 0 16px; }
+    .request-page .request-emblem { width:64px; height:64px; border:1px solid #ed397c; border-radius:50%; display:grid; place-items:center; margin:0 auto 12px; color:#ff4f91; background:#32101e; }
+    .request-page .request-brand h1 { font:700 clamp(24px,7vw,30px)/1.2 system-ui,sans-serif; color:#ff4f91; margin:0; letter-spacing:1px; }
+    .request-page .request-brand p { margin:6px 0 0; color:#f78ab1; font-size:11px; letter-spacing:6px; }
+    body.request-page #requestForm { display:grid; gap:16px; margin:0; padding:24px 20px; border:1px solid #78304b; border-radius:20px; background:rgba(30,10,19,.94); box-shadow:0 18px 48px #0006; backdrop-filter:blur(12px); }
+    .request-page .request-intro { text-align:center; margin-bottom:4px; }
+    .request-page .request-intro h2 { font:700 20px/1.2 system-ui,sans-serif; margin:0 0 5px; color:#ff4f91; letter-spacing:5px; }
+    .request-page .request-intro p { font-size:12px; line-height:1.5; color:#a6a6a6; margin:0; }
+    body.request-page #requestForm label { display:block; color:#ffffff !important; font-size:13px; font-weight:500; margin:0 0 7px; }
+    .request-page .request-field { position:relative; }
+    .request-page .request-field svg { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#ff649b; pointer-events:none; }
+    body.request-page #requestForm input { display:block; width:100%; min-height:48px; margin:0; padding:12px 12px 12px 43px; font:400 16px/1.3 system-ui,sans-serif; color:#fff; background:#170a10; border:1px solid #603044; border-radius:11px; outline:none; }
+    body.request-page #requestForm input::placeholder { color:#aa8997; opacity:1; }
+    body.request-page #requestForm input:focus { border-color:#ff4f91; box-shadow:0 0 0 3px #ff649b22; }
+    body.request-page #requestForm button.btn { width:100%; min-height:50px; padding:14px; margin:4px 0 0; border:1px solid #ff4f91; border-radius:11px; background:linear-gradient(135deg,#e92c70,#f64d88); color:#ffffff; font:700 15px system-ui,sans-serif; cursor:pointer; box-shadow:none; text-transform:none; letter-spacing:0; }
+    body.request-page #requestForm button:disabled { opacity:.65; cursor:not-allowed; }
+    .request-page #toast { margin:0; color:#ffc5da; font-size:13px; text-align:center; line-height:1.5; overflow-wrap:anywhere; }
+    .request-page #toast:empty { display:none; }
+    .request-page .request-hours { display:flex; align-items:center; justify-content:center; gap:7px; color:#cba5b5; font-size:12px; text-align:center; }
+    .request-page .request-footer { text-align:center; color:#f78ab1; font-size:10px; letter-spacing:2px; margin:24px 0 0; }
+    .request-page svg { flex-shrink:0; }
+    @media(max-width:360px){ .request-page .request-shell{padding:16px 12px 24px;} body.request-page #requestForm{padding:20px 15px;} }
+      .request-page .onix-logo { display:block; width:76px; height:76px; object-fit:contain; margin:0 auto 8px; }
+    .request-page .photo-upload-block[hidden] { display:none !important; }
+    .request-page .optional-text,.request-page .link-help { color:#b49aa5; font-size:12px; font-weight:400; }
+    .request-page .link-help { margin:7px 0 0; line-height:1.4; }
+    .request-page .contact-link-wrap { text-align:center; }
+    .request-page .contact-link { color:#f78ab1; font-size:12px; text-decoration:none; }
+    .request-page .request-brand h1 { letter-spacing:5px; }
+  </style>
 </head>
-<body>
-  <div class="container">
-    <div class="topbar">
-
-
-  <div>
-    <div class="title">Pide tu Canción</div>
-    <div class="muted">
-      Completa los datos y envía tu solicitud al DJ.
-    </div>
-  </div>
-
-  <span class="badge logo-badge">
-    <img src="/img/logo-qr.png" alt="Zona Zero">
-  </span>
-
-</div>
-
-<form class="form" id="requestForm" autocomplete="off">
-
-  <div>
-    <label for="table">Número de mesa</label>
-    <input
-      id="table"
-      name="table"
-      inputmode="numeric"
-      placeholder="Ej: 12"
-      maxlength="2"
-      required
-    />
-  </div>
-
-  <div>
-    <label for="name">Tu Nombre</label>
-    <input
-      id="name"
-      name="name"
-      placeholder="Ej: Esteban"
-      maxlength="40"
-      required
-    />
-  </div>
-
-  <div>
-    <label for="artist">Artista / Cantante</label>
-    <input
-      id="artist"
-      name="artist"
-      placeholder="Ej: Alejandro Fernández"
-      maxlength="40"
-      required
-    />
-  </div>
-
-  <div>
-    <label for="song">Canción / Tema</label>
-    <input
-      id="song"
-      name="song"
-      placeholder="Ej: Mátalas"
-      maxlength="40"
-      required
-    />
-  </div>
-
-  <div class="photo-upload-block">
+<body class="request-page">
+  <main class="request-shell">
+    <form class="form" id="requestForm" autocomplete="off">
+      <div class="request-intro"><img class="onix-logo" src="/img/logo-qr.png" alt="ONIX Karaoke"><h2>KARAOKE</h2><p>Pide tu canción</p></div>
+      <div><label for="table">Número de mesa</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></svg><input id="table" name="table" inputmode="numeric" placeholder="Ej: 12" maxlength="2" required /></div></div>
+      <div><label for="name">Tu nombre</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><input id="name" name="name" placeholder="Ej: Esteban" maxlength="40" required /></div></div>
+      <div><label for="artist">Artista / Cantante</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><input id="artist" name="artist" placeholder="Ej: Alejandro Fernández" maxlength="40" required /></div></div>
+      <div><label for="song">Canción / Tema</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg><input id="song" name="song" placeholder="Ej: Mátalas" maxlength="40" required /></div></div>
+  <div class="photo-upload-block" hidden>
     <label for="photo">Sube tu foto de perfil <span class="optional-text">(opcional)</span></label>
     <input
       id="photo"
@@ -88,10 +66,8 @@
     </div>
   </div>
 
-  <button class="btn" type="submit">
-    Enviar solicitud
-  </button>
-
+      <div><label for="link">Ingresa tu link <span class="optional-text">(opcional)</span></label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><input id="link" name="link" type="url" placeholder="https://www.youtube.com/..." maxlength="500" pattern="https://.*" /></div></div>
+      <button class="btn" type="submit">Enviar solicitud</button>
   <div class="contact-link-wrap">
     <a
       href="https://api.whatsapp.com/send/?phone=56951855004&text=Hola+quiero+cotizar+un+karaoke&type=phone_number&app_absent=0"
@@ -102,15 +78,10 @@
     </a>
   </div>
 
-  <div class="toast" id="toast"></div>
-
-</form>
-
-<div class="toast muted" style="margin-top:14px;"></div>
-
-  </div>
-
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </form>
+    <p class="request-footer">TU NOCHE. TU CANCIÓN.</p>
+  </main>
   <script src="/user.js"></script>
-
 </body>
 </html>
